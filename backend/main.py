@@ -35,7 +35,7 @@ def dashboard():
     
     return jsonify({
         'total': float(total_geral),
-        'gráfico': grafico_dados,
+        'grafico': grafico_dados,
         'transação': dados
     })
 
