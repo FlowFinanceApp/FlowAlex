@@ -1,6 +1,7 @@
 # 1 Imports
+import os
 import pandas as pd
-from flask import jsonify
+from flask import jsonify, request
 from flask import Flask
 from flask_cors import CORS
 
@@ -38,6 +39,38 @@ def dashboard():
         'grafico': grafico_dados,
         'transação': dados
     })
+
+#4.1 NOVA ROTA: Recebe dados do React
+@app.route('/api/transacao', methods=['POST'])
+def nova_transacao():
+    #Pega o pacote enviado pelo React
+    nova_despesa = request.get_json()
+    
+    # Isso vai te mostrar no terminal o caminho completo da pasta atual
+    print(f"O Python está salvando nesta pasta: {os.getcwd()}")
+    
+    nome_arquivo = 'minhas_despesas.csv'
+    
+    # Adiciona a categoria padrão se não vier do React
+    if 'categoria' not in nova_despesa:
+        nova_despesa['categoria'] = 'Outros'
+    
+    #1. Salva na lista da memória (para atualizar o dashboard agora)
+    dados.append(nova_despesa)
+    
+    # 2. Salva no arquivo CSV (para não perder quando desligar)
+    df_novo = pd.DataFrame([nova_despesa])
+    
+    # Verifica se o arquivo já existe para não repetir o cabeçalho
+    nome_arquivo = 'minhas_despesas.csv'
+    existe = os.path.exists(nome_arquivo)
+    
+    # Salva (mode='a' adiciona ao final do arquivo)
+    df_novo.to_csv(nome_arquivo, mode='a', index=False, header=not existe)
+    
+    print(f'✅ Salvo com sucesso no arquivo: {nova_despesa}')
+    return jsonify({'status': 'sucesso', 'mensagem': 'Item adicionado!'}), 201
+
 
 # 5 Iniciar o servidor
 if __name__ == '__main__':
