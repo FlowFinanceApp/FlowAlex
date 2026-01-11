@@ -1,6 +1,7 @@
 # 1 Imports
 import os
 import pandas as pd
+
 from flask import jsonify, request
 from flask import Flask
 from flask_cors import CORS
@@ -37,7 +38,7 @@ def dashboard():
     return jsonify({
         'total': float(total_geral),
         'grafico': grafico_dados,
-        'transação': dados
+        'transacoes': dados
     })
 
 #4.1 NOVA ROTA: Recebe dados do React
